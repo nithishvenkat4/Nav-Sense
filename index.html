@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NavAid - Accessible Indoor Navigation</title>
+    <meta name="description" content="Accessible indoor navigation assistant for building guidance and obstacle avoidance">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-standard">
+    <!-- Screen Reader Live Announcements -->
+    <div id="sr-announcements" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <div class="app-layout">
+        
+        <!-- TOP APP HEADER -->
+        <header class="navbar">
+            <div class="navbar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div class="brand-text">
+                    <h1 class="app-title">NavAid</h1>
+                    <span class="app-tagline">Accessible Indoor Navigation</span>
+                </div>
+            </div>
+
+            <div class="navbar-actions">
+                <button id="btn-high-contrast" class="nav-tool-btn" title="Toggle High Contrast Mode" aria-label="Toggle High Contrast Mode">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                    <span>High Contrast</span>
+                </button>
+                <button id="btn-voice-toggle" class="nav-tool-btn active" title="Toggle Voice Audio Guidance On/Off" aria-label="Toggle Voice Audio Guidance">
+                    <i class="fa-solid fa-volume-high" id="voice-btn-icon"></i>
+                    <span id="voice-btn-label">Voice Guidance</span>
+                </button>
+                <div class="speed-control" title="Speech Audio Speed">
+                    <i class="fa-solid fa-gauge"></i>
+                    <input type="range" id="speech-rate-slider" min="0.7" max="1.5" step="0.1" value="1.0" aria-label="Voice Speed">
+                    <span id="speech-rate-val">1.0x</span>
+                </div>
+                <button id="btn-emergency-help" class="btn-help" title="Emergency Help Assistance">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Help</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN NAVIGATION CONTENT AREA -->
+        <main class="main-viewport">
+            
+            <!-- TOP DIRECTIONAL INSTRUCTION CARD -->
+            <div class="navigation-banner" id="nav-banner">
+                <div class="banner-icon-box" id="banner-direction-icon">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div class="banner-instruction-details">
+                    <span class="instruction-step-label" id="banner-step-label">NEXT INSTRUCTION</span>
+                    <h2 class="instruction-main-text" id="live-instruction-text">Select a destination to start navigation.</h2>
+                    <span class="instruction-subtext" id="banner-subtext">Main Floor • Building Complex</span>
+                </div>
+                <div class="banner-trip-stats">
+                    <div class="stat-pill">
+                        <span class="stat-lbl">DISTANCE</span>
+                        <span class="stat-val" id="val-distance">0 m</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-lbl">EST. TIME</span>
+                        <span class="stat-val" id="val-eta">0 sec</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER INDOOR MAP CONTAINER -->
+            <div class="map-container" aria-label="Building Interactive Floor Plan Navigation Map">
+
+                <!-- SVG COMMERCIAL FLOOR MAP -->
+                <svg id="indoor-map-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Commercial floor map view">
+                    <defs>
+                        <!-- Tile Grid Pattern for Corridors -->
+                        <pattern id="corridor-grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+                        </pattern>
+                        <!-- Route Line Flow Animation -->
+                        <linearGradient id="route-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#2563eb" />
+                            <stop offset="100%" stop-color="#1d4ed8" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- FLOOR BACKGROUND FILLS & INTERACTIVE CLICKABLE ROOMS -->
+                    <g id="building-floors">
+                        <!-- Main Corridor & Passage Grid Fill -->
+                        <rect x="40" y="40" width="920" height="620" rx="12" fill="#f8fafc" />
+                        <rect x="40" y="40" width="920" height="620" rx="12" fill="url(#corridor-grid)" opacity="0.5" />
+
+                        <!-- INTERACTIVE ROOM 1: STAIRCASE (Top Left) -->
+                        <g class="interactive-room" data-node-id="N_STAIRS" title="Click to select Staircase Exit">
+                            <rect x="60" y="60" width="200" height="150" class="room-rect stair-bg" />
+                            <!-- Stair Treads -->
+                            <line x1="75" y1="85" x2="245" y2="85" stroke="#94a3b8" stroke-width="3" />
+                            <line x1="75" y1="105" x2="245" y2="105" stroke="#94a3b8" stroke-width="3" />
+                            <line x1="75" y1="125" x2="245" y2="125" stroke="#94a3b8" stroke-width="3" />
+                            <line x1="75" y1="145" x2="245" y2="145" stroke="#94a3b8" stroke-width="3" />
+                            <text x="160" y="175" class="room-title">STAIRCASE</text>
+                            <text x="160" y="195" class="room-sub">Emergency Exit / Floor 2</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 2: RECEPTION (Mid Left) -->
+                        <g class="interactive-room" data-node-id="N_RECEPTION" title="Click to select Reception Desk">
+                            <rect x="60" y="240" width="200" height="150" class="room-rect reception-bg" />
+                            <!-- Curved Reception Counter & Desk -->
+                            <path d="M 90 280 Q 160 260 230 280" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round" />
+                            <circle cx="160" cy="305" r="10" fill="#3b82f6" opacity="0.8" />
+                            <text x="160" y="345" class="room-title">RECEPTION</text>
+                            <text x="160" y="365" class="room-sub">Check-in & Info Desk</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 3: MAIN ENTRANCE (Bottom Left) -->
+                        <g class="interactive-room" data-node-id="N_ENTRANCE" title="Click to select Main Entrance">
+                            <rect x="60" y="420" width="200" height="150" class="room-rect entrance-bg" />
+                            <!-- Entrance Glass Double Doors -->
+                            <line x1="100" y1="565" x2="150" y2="565" stroke="#2563eb" stroke-width="6" />
+                            <line x1="170" y1="565" x2="220" y2="565" stroke="#2563eb" stroke-width="6" />
+                            <text x="160" y="490" class="room-title">MAIN ENTRANCE</text>
+                            <text x="160" y="510" class="room-sub">Building Access Point</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 4: MAIN LOBBY (Center Vertical) -->
+                        <g class="interactive-room" data-node-id="N_LOBBY_CTR" title="Click to select Main Lobby">
+                            <rect x="290" y="60" width="160" height="510" class="room-rect lobby-bg" />
+                            <!-- Lounge Armchairs & Indoor Planter -->
+                            <circle cx="370" cy="315" r="22" fill="#d97706" opacity="0.3" />
+                            <circle cx="370" cy="315" r="12" fill="#059669" />
+                            <rect x="310" y="180" width="20" height="40" rx="4" fill="#64748b" />
+                            <rect x="410" y="180" width="20" height="40" rx="4" fill="#64748b" />
+                            <rect x="310" y="420" width="20" height="40" rx="4" fill="#64748b" />
+                            <rect x="410" y="420" width="20" height="40" rx="4" fill="#64748b" />
+                            <text x="370" y="270" class="room-title vertical-text">MAIN LOBBY LOUNGE</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 5: ROOM 201 (Top Mid Right) -->
+                        <g class="interactive-room" data-node-id="N_R201" title="Click to select Room 201">
+                            <rect x="480" y="60" width="180" height="150" class="room-rect lab-bg" />
+                            <!-- Lab Workbenches -->
+                            <rect x="500" y="80" width="140" height="20" rx="4" fill="#94a3b8" />
+                            <rect x="500" y="115" width="140" height="20" rx="4" fill="#94a3b8" />
+                            <text x="575" y="165" class="room-title">ROOM 201</text>
+                            <text x="575" y="185" class="room-sub">Research Lab</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 6: ROOM 202 (Top Far Right) -->
+                        <g class="interactive-room" data-node-id="N_R202" title="Click to select Room 202">
+                            <rect x="680" y="60" width="140" height="150" class="room-rect conf-bg" />
+                            <!-- Oval Conference Table & Chairs -->
+                            <ellipse cx="750" cy="110" rx="45" ry="25" fill="#d97706" stroke="#78350f" stroke-width="2" />
+                            <text x="750" y="165" class="room-title">ROOM 202</text>
+                            <text x="750" y="185" class="room-sub">Conference Hall</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 7: RESTROOM (Top Right Corner) -->
+                        <g class="interactive-room" data-node-id="N_RESTROOM" title="Click to select Restroom">
+                            <rect x="830" y="60" width="110" height="150" class="room-rect bath-bg" />
+                            <!-- Restroom Fixtures & Wheelchair Badge -->
+                            <rect x="850" y="75" width="30" height="30" rx="4" fill="#0284c7" />
+                            <text x="865" y="96" fill="#ffffff" font-size="14" text-anchor="middle">♿</text>
+                            <text x="885" y="150" class="room-title">RESTROOM</text>
+                            <text x="885" y="170" class="room-sub">Accessible</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 8: ROOM 203 (Bottom Mid Right) -->
+                        <g class="interactive-room" data-node-id="N_R203" title="Click to select Room 203">
+                            <rect x="480" y="420" width="180" height="150" class="room-rect tech-bg dest-room-highlight" />
+                            <!-- Workstation Computers -->
+                            <rect x="500" y="440" width="40" height="25" rx="3" fill="#3b82f6" />
+                            <rect x="550" y="440" width="40" height="25" rx="3" fill="#3b82f6" />
+                            <rect x="600" y="440" width="40" height="25" rx="3" fill="#3b82f6" />
+                            <text x="575" y="505" class="room-title">ROOM 203</text>
+                            <text x="575" y="525" class="room-sub">Technology Center</text>
+                        </g>
+
+                        <!-- INTERACTIVE ROOM 9: ROOM 204 (Bottom Far Right) -->
+                        <g class="interactive-room" data-node-id="N_R204" title="Click to select Room 204">
+                            <rect x="700" y="420" width="240" height="150" class="room-rect office-bg" />
+                            <!-- Executive Desk -->
+                            <rect x="750" y="440" width="80" height="35" rx="4" fill="#475569" />
+                            <text x="820" y="505" class="room-title">ROOM 204</text>
+                            <text x="820" y="525" class="room-sub">Faculty Office</text>
+                        </g>
+
+                        <!-- SOUTH BYPASS HALLWAY PASSAGE -->
+                        <rect x="60" y="590" width="880" height="50" class="corridor-box" style="stroke-dasharray: 4 4;" />
+                        <text x="500" y="620" class="corridor-title">SOUTH BYPASS PASSAGEWAY</text>
+                    </g>
+
+                    <!-- THICK ARCHITECTURAL WALLS & DOOR ARCS -->
+                    <g id="building-architectural-walls">
+                        <!-- Outer Envelope Wall -->
+                        <rect x="40" y="40" width="920" height="620" rx="12" fill="none" stroke="#0f172a" stroke-width="8" />
+
+                        <!-- Internal Partition Walls -->
+                        <line x1="260" y1="60" x2="260" y2="570" stroke="#0f172a" stroke-width="6" />
+                        <line x1="450" y1="60" x2="450" y2="570" stroke="#0f172a" stroke-width="6" />
+                        <line x1="480" y1="210" x2="940" y2="210" stroke="#0f172a" stroke-width="6" />
+                        <line x1="480" y1="420" x2="940" y2="420" stroke="#0f172a" stroke-width="6" />
+                        <line x1="660" y1="60" x2="660" y2="210" stroke="#0f172a" stroke-width="6" />
+                        <line x1="820" y1="60" x2="820" y2="210" stroke="#0f172a" stroke-width="6" />
+                        <line x1="680" y1="420" x2="680" y2="570" stroke="#0f172a" stroke-width="6" />
+
+                        <!-- DOOR SWING ARCS (Green Arc Openings) -->
+                        <path d="M 260 315 A 30 30 0 0 1 290 345" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                        <path d="M 575 210 A 30 30 0 0 1 605 240" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                        <path d="M 750 210 A 30 30 0 0 1 780 240" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                        <path d="M 885 210 A 30 30 0 0 1 915 240" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                        <path d="M 575 420 A 30 30 0 0 1 605 390" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                        <path d="M 820 420 A 30 30 0 0 1 850 390" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="3 3" />
+                    </g>
+
+                    <!-- CALCULATED ROUTE PATH (BLUE LINE NAVIGATION) -->
+                    <g id="route-path-layer">
+                        <polyline id="route-line-bg" points="" fill="none" class="navigation-route-ribbon" />
+                        <polyline id="route-line" points="" fill="none" class="navigation-route-line" />
+                    </g>
+
+                    <!-- OBSTACLES & BLOCKADES LAYER -->
+                    <g id="obstacles-layer"></g>
+
+                    <!-- MARKERS (USER & DESTINATION) -->
+                    <g id="markers-layer">
+                        <!-- Destination Pin Marker -->
+                        <g id="dest-marker" transform="translate(-100, -100)">
+                            <circle cx="0" cy="0" r="18" class="dest-pin-outer" />
+                            <circle cx="0" cy="0" r="8" class="dest-pin-inner" />
+                        </g>
+
+                        <!-- User Position Location Marker -->
+                        <g id="user-marker" transform="translate(160, 495)">
+                            <circle cx="0" cy="0" r="24" class="user-pulse-ring" />
+                            <circle cx="0" cy="0" r="12" class="user-dot-core" />
+                            <polygon points="0,-18 -7,-6 7,-6" fill="#0f172a" id="user-heading-cone" />
+                        </g>
+                    </g>
+                </svg>
+
+            </div>
+
+            <!-- BOTTOM NAVIGATION CONTROL PANEL -->
+            <div class="bottom-control-card">
+                <div class="control-row-grid">
+                    
+                    <!-- Location Selector -->
+                    <div class="select-field-group">
+                        <label for="start-location-select" class="field-label">FROM</label>
+                        <select id="start-location-select" class="clean-select">
+                            <option value="N_ENTRANCE" selected>Main Entrance</option>
+                            <option value="N_RECEPTION">Reception Desk</option>
+                            <option value="N_LOBBY_CTR">Main Lobby</option>
+                            <option value="N_STAIRS">Staircase Exit</option>
+                            <option value="N_R201">Room 201 (Research Lab)</option>
+                            <option value="N_R202">Room 202 (Conference Hall)</option>
+                            <option value="N_R203">Room 203 (Technology Center)</option>
+                            <option value="N_R204">Room 204 (Faculty Office)</option>
+                            <option value="N_RESTROOM">Restroom (Accessible)</option>
+                        </select>
+                    </div>
+
+                    <!-- Destination Selector & Voice Input -->
+                    <div class="select-field-group">
+                        <label for="dest-location-select" class="field-label">TO DESTINATION</label>
+                        <div class="dest-voice-row">
+                            <select id="dest-location-select" class="clean-select">
+                                <option value="N_R203" selected>Room 203 (Technology Center)</option>
+                                <option value="N_ENTRANCE">Main Entrance</option>
+                                <option value="N_RECEPTION">Reception Desk</option>
+                                <option value="N_LOBBY_CTR">Main Lobby</option>
+                                <option value="N_STAIRS">Staircase Exit</option>
+                                <option value="N_R201">Room 201 (Research Lab)</option>
+                                <option value="N_R202">Room 202 (Conference Hall)</option>
+                                <option value="N_R204">Room 204 (Faculty Office)</option>
+                                <option value="N_RESTROOM">Restroom (Accessible)</option>
+                            </select>
+                            <button id="btn-mic-input" class="btn-voice-search" title="Voice Search Destination" aria-label="Voice Input">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Action Buttons -->
+                    <div class="buttons-action-group">
+                        <button id="btn-start-nav" class="btn btn-primary-nav">
+                            <i class="fa-solid fa-location-arrow"></i> Start Navigation
+                        </button>
+                        <button id="btn-pause-nav" class="btn btn-secondary-nav" disabled>
+                            <i class="fa-solid fa-pause"></i> Pause
+                        </button>
+                        <button id="btn-stop-nav" class="btn btn-danger-nav" disabled>
+                            <i class="fa-solid fa-xmark"></i> Stop
+                        </button>
+                    </div>
+
+                    <!-- Secondary Utility Actions -->
+                    <div class="utility-action-group">
+                        <button id="btn-minor-obstacle" class="btn btn-outline-nav highlight-warning" title="Minor Obstacle: Stay on path, step slightly aside">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Minor Obstacle (Step Aside)
+                        </button>
+                        <button id="btn-full-blockade" class="btn btn-outline-nav highlight-obstacle" title="Full Blockade: Triggers A* Detour Reroute">
+                            <i class="fa-solid fa-ban"></i> Full Blockade (Reroute)
+                        </button>
+                        <button id="btn-demo-mode" class="btn btn-outline-nav highlight-demo">
+                            <i class="fa-solid fa-play"></i> Quick Tour
+                        </button>
+                        <button id="btn-reset-nav" class="btn btn-outline-nav">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Application JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
